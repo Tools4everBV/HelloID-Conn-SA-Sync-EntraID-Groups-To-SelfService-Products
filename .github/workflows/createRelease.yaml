@@ -2,10 +2,6 @@ name: Workflow caller - create release
 on:
   pull_request:
     types: [closed]
-<<<<<<< HEAD
-=======
-
->>>>>>> origin/main
 jobs:
   verify-changelog:
     if: github.event.pull_request.merged == true
