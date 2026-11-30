@@ -42,18 +42,18 @@ $testRunMaxDeletes = 1 # Maximum products to DELETE in test run (0 = no deletes)
 ######################################################################################
 # Product Lifecycle - Safety thresholds and removal behavior
 ######################################################################################
-# Create Threshold - Maximum number of NEW products to create in one run
+# Create Threshold - Number of NEW products at which the run is blocked (blocked when count >= threshold)
 # This is a safety limit to prevent accidental mass creation
 # Set to $null for unlimited (not recommended)
 $createThreshold = 10
 
-# Update Threshold - Maximum number of EXISTING products to update in one run
+# Update Threshold - Number of EXISTING products to update at which the run is blocked (blocked when count >= threshold)
 # This is a safety limit to prevent accidental mass updates
 # Set to $null for unlimited (not recommended)
 # Note: Only applies when $overwriteExistingProduct = $true
 $updateThreshold = 10
 
-# Remove Threshold - Maximum number of products to disable/remove in one run
+# Remove Threshold - Number of products to disable/remove at which the run is blocked (blocked when count >= threshold)
 # This is a critical safety limit to prevent accidental mass deletion/disabling
 # Set to $null for unlimited (NOT RECOMMENDED - very dangerous)
 $removeThreshold = 10
@@ -3060,7 +3060,7 @@ try {
     # Check if update threshold is exceeded based on products that actually need updates
     $updateThresholdExceeded = $false
     if (($overwriteExistingProduct -eq $true -or $overwriteExistingProductAction -eq $true -or $addMissingProductAction -eq $true -or $removeUnconfiguredActions -eq $true -or $accessGroupUpdateBehavior -ne "None") -and 
-        $null -ne $updateThreshold -and ($productsNeedingUpdate | Measure-Object).Count -gt $updateThreshold) {
+        $null -ne $updateThreshold -and ($productsNeedingUpdate | Measure-Object).Count -ge $updateThreshold) {
         $updateThresholdExceeded = $true
         if ($verboseLogging -eq $true) {
             Write-Verbose "Update threshold exceeded: Would update [$(($productsNeedingUpdate | Measure-Object).Count)] products (with actual changes), but threshold is set to [$updateThreshold]"
@@ -3311,7 +3311,7 @@ try {
     
     # Check if create threshold is exceeded
     $createThresholdExceeded = $false
-    if ($null -ne $createThreshold -and ($newProducts | Measure-Object).Count -gt $createThreshold) {
+    if ($null -ne $createThreshold -and ($newProducts | Measure-Object).Count -ge $createThreshold) {
         $createThresholdExceeded = $true
         if ($verboseLogging -eq $true) {
             Write-Verbose "Create threshold exceeded: Would create [$(($newProducts | Measure-Object).Count)] products, but threshold is set to [$createThreshold]"
@@ -3466,7 +3466,7 @@ try {
 
     # Check if remove threshold is exceeded (only when removeProductBehavior is not 'None')
     $obsoleteProductThresholdExceeded = $false
-    if ($removeProductBehavior -ne "None" -and $null -ne $removeThreshold -and ($obsoleteProducts | Measure-Object).Count -gt $removeThreshold) {
+    if ($removeProductBehavior -ne "None" -and $null -ne $removeThreshold -and ($obsoleteProducts | Measure-Object).Count -ge $removeThreshold) {
         $obsoleteProductThresholdExceeded = $true
         if ($verboseLogging -eq $true) {
             Write-Verbose "Remove threshold exceeded: Would $($removeProductBehavior) [$(($obsoleteProducts | Measure-Object).Count)] products, but threshold is set to [$removeThreshold]"
