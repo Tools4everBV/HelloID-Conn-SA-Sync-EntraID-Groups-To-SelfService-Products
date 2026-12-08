@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [4.0.3] - 2026-12-08
+
+### Fixed
+
+- **Deleted Groups**: Soft-deleted HelloID groups are ignored, preventing duplicate source/name combinations.
+- **Dry-run Summary**: The dry-run message for disabling obsolete products is now written to the summary instead of repeating the status message.
+
 ## [4.0.2] - 2026-11-23
 
 ### Fixed
