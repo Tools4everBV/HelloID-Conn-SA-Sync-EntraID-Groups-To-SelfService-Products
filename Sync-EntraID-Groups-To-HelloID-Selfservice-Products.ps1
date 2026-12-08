@@ -1,7 +1,7 @@
 #####################################################
 # HelloID-SA-Sync-EntraID-Groups-To-Products
 #
-# Version: 4.0.2
+# Version: 4.0.3
 #####################################################
 $VerbosePreference = "SilentlyContinue"
 $informationPreference = "Continue"
@@ -1784,7 +1784,7 @@ try {
     $helloIDGroups = Invoke-HelloIDRestMethod @getHelloIDGroupsSplatParams
 
     $helloIDGroupsInScope = $null
-    $helloIDGroupsInScope = $helloIDGroups 
+    $helloIDGroupsInScope = @($helloIDGroups | Where-Object { $_.isDeleted -ne $true })
 
     $helloIDGroupsInScope | Add-Member -MemberType NoteProperty -Name SourceAndName -Value $null
     $helloIDGroupsInScope | ForEach-Object {
@@ -3682,7 +3682,7 @@ try {
             else {
                 if ($obsoleteProductThresholdExceeded -eq $false) {
                     Write-StatusMessage -Event Warning -Message "DryRun: Would disable [$(($obsoleteProducts | Measure-Object).Count)] HelloID Self service Products"
-                    Write-StatusMessage -Event Warning -Message "DryRun: Would disable [$(($obsoleteProducts | Measure-Object).Count)] HelloID Self service Products"
+                    Write-SummaryMessage -Event Warning -Message "DryRun: Would disable [$(($obsoleteProducts | Measure-Object).Count)] HelloID Self service Products"
                 }
             }
         }
